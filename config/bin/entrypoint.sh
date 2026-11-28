@@ -72,4 +72,39 @@ if [[ "$PWD" == /home/claude/projects && ${#projects[@]} -eq 1 && -d "${projects
   cd "${projects[0]}"
 fi
 
+# Project skills in OpenCode locations: Claude Code reads skills only from
+# .claude/skills, so the working project's skills in .opencode/skills,
+# .opencode/skill and .agents/skills are linked into the user skills
+# directory as <project>-<skill>. The project's files are not touched. Links
+# from earlier runs (any symlink pointing into the projects root) are
+# removed first, so only the current project's skills are visible. A skill
+# that the project also has in .claude/skills is skipped; Claude Code reads
+# that one natively.
+if [[ -w "$config_dir" ]]; then
+  if [[ -d "${config_dir}/skills" ]]; then
+    for link in "${config_dir}"/skills/*; do
+      if [[ -L "$link" && "$(readlink "$link")" == /home/claude/projects/* ]]; then
+        rm -f "$link"
+      fi
+    done
+  fi
+  if [[ "$PWD" == /home/claude/projects/* ]]; then
+    rel="${PWD#/home/claude/projects/}"
+    project_name="${rel%%/*}"
+    project="/home/claude/projects/${project_name}"
+    for dir in .opencode/skills .opencode/skill .agents/skills; do
+      for skill in "${project}/${dir}"/*/; do
+        skill="${skill%/}"
+        [[ -f "${skill}/SKILL.md" ]] || continue
+        name="$(basename "$skill")"
+        [[ -e "${project}/.claude/skills/${name}" ]] && continue
+        target="${config_dir}/skills/${project_name}-${name}"
+        [[ -e "$target" || -L "$target" ]] && continue
+        mkdir -p "${config_dir}/skills"
+        ln -s "$skill" "$target"
+      done
+    done
+  fi
+fi
+
 exec "$@"

@@ -59,7 +59,8 @@ common variables (the full list: [Passing secrets](docs/usage.md#passing-secrets
 - **Methodology in the image, settings on the volume.** The image carries
   the agent's working rules and skills; Claude Code settings start at the
   defaults and everything you change is kept on the state volume. Your own
-  and your projects' rules and skills add to the image's — see
+  and your projects' rules and skills add to the image's, including
+  `AGENTS.md` and skills of projects written for OpenCode — see
   [Configuration](docs/configuration.md).
 - **Multi-arch.** Built for `linux/amd64` and `linux/arm64`: on an Apple
   Silicon Mac the engine pulls the arm64 variant and the image runs natively.

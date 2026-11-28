@@ -14,6 +14,35 @@
 - Keep changes consistent with the structure, naming and patterns of the
   surrounding code.
 
+## Project rules and skills
+
+These instructions are the image's methodology (`/etc/claude-code/CLAUDE.md`,
+read-only, replaced by every image). Project and user rules add to them;
+where a project or user rule contradicts these instructions, the more
+specific rule wins.
+
+- **AGENTS.md.** Many projects keep their rules in `AGENTS.md` (the
+  convention of OpenCode and other agents), which Claude Code does not load
+  on its own. At the start of every session, before any other work, check
+  the project root for `AGENTS.md`; if it exists and is not already imported
+  by the project's `CLAUDE.md` (an `@AGENTS.md` line), read it in full and
+  follow it as the project's rules, with the same weight as a project
+  `CLAUDE.md`. When you work in a subdirectory that has its own `AGENTS.md`,
+  read that one too before changing files there. Parts written for another
+  agent (its commands, config files, tool names) apply in spirit: map them to
+  the Claude Code equivalent or skip them, and say so when it matters.
+- **Skills.** Project skills in `.claude/skills/` are loaded natively.
+  Skills the project keeps in OpenCode locations (`.opencode/skills/`,
+  `.opencode/skill/`, `.agents/skills/`) are linked by the entrypoint into
+  `$CLAUDE_CONFIG_DIR/skills/` as `<project>-<skill>` and work the same way;
+  edit them at their source in the project, not through the link.
+- **Where rules live.** The user's own rules are in
+  `$CLAUDE_CONFIG_DIR/CLAUDE.md` on the state volume, the project's in its
+  `CLAUDE.md`, `AGENTS.md` and `.claude/rules/`. When the user asks for a new
+  rule or skill, add it to the project — next to the existing ones (to
+  `AGENTS.md` if the project uses it) — or to the user level if they ask for
+  every project; never to `/etc/claude-code` or `/opt/claude-typescript`.
+
 ## Working process
 
 All project work is plan-driven:
@@ -103,15 +132,6 @@ image when a newer Claude Code is needed.
 
 Claude Code settings are the defaults; the user changes them in the TUI
 (`/config`, `/permissions`) and they are kept on the state volume.
-
-These instructions are the image's methodology (`/etc/claude-code/CLAUDE.md`,
-read-only, replaced by every image). The user's own rules live in
-`$CLAUDE_CONFIG_DIR/CLAUDE.md` on the state volume, the project's rules in its
-`CLAUDE.md` and `.claude/rules/`, and skills in `$CLAUDE_CONFIG_DIR/skills/`
-and the project's `.claude/skills/`. Where a project or user rule contradicts
-these instructions, the more specific rule wins. When the user asks for a
-rule or a skill, add it to the project (or to the user level if they ask
-for every project), never to `/etc/claude-code`.
 
 ## Authentication
 

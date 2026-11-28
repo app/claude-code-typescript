@@ -44,20 +44,36 @@ They are read-only in the container; change them in this repository.
 ## Your own rules and skills
 
 Everything Claude Code reads on top of the image's methodology works as
-usual. Claude Code loads all of these files together; where a more specific
-rule contradicts the image's, tell it so in that rule and it takes
-precedence:
+usual, and project rules written for OpenCode keep working. Claude Code
+loads all of these together; where a more specific rule contradicts the
+image's, tell it so in that rule and it takes precedence:
 
-| Scope                  | Rules                                     | Skills                         |
-| ---------------------- | ----------------------------------------- | ------------------------------ |
-| a project (in its git) | `CLAUDE.md`, `.claude/rules/*.md`         | `.claude/skills/<name>/`       |
-| a project, just you    | `CLAUDE.local.md`                         | —                              |
-| you, every project     | `/home/claude/.claude/CLAUDE.md` (volume) | `/home/claude/.claude/skills/` |
+| Scope                  | Rules                                      | Skills                                                                        |
+| ---------------------- | ------------------------------------------ | ----------------------------------------------------------------------------- |
+| a project (in its git) | `CLAUDE.md`, `AGENTS.md`, `.claude/rules/` | `.claude/skills/`, `.opencode/skills/`, `.opencode/skill/`, `.agents/skills/` |
+| a project, just you    | `CLAUDE.local.md`                          | —                                                                             |
+| you, every project     | `/home/claude/.claude/CLAUDE.md` (volume)  | `/home/claude/.claude/skills/` (volume)                                       |
 
 The project files are part of the mounted directory; the user-level ones are
-on the `claude-state-<user>` volume. The image never writes them, except for
-its own skill directories (`env-setup`). `/memory` in the TUI opens the
-loaded files for editing.
+on the `claude-state-<user>` volume. The image never changes them.
+`/memory` in the TUI opens the loaded rule files for editing.
+
+### Projects written for OpenCode
+
+Claude Code natively reads only `CLAUDE.md` and `.claude/skills/`. So that
+an OpenCode project works unchanged:
+
+- **`AGENTS.md`** — the image's methodology tells the agent to read the
+  project's `AGENTS.md` (and the ones in subdirectories it works in) at the
+  start of every session and follow it as the project's rules. This is an
+  instruction to the model, not a loader: for a guarantee, add a `CLAUDE.md`
+  with the single line `@AGENTS.md` to the project.
+- **Skills** in `.opencode/skills/`, `.opencode/skill/` or `.agents/skills/` —
+  on every start the entrypoint links the working project's skills into
+  `/home/claude/.claude/skills/` as `<project>-<skill>` symlinks, removing the
+  links of previously opened projects. A skill the project also has in
+  `.claude/skills/` is left to Claude Code. The project's files are not
+  touched; skills of read-only sibling mounts are not linked.
 
 ## TypeScript language server
 

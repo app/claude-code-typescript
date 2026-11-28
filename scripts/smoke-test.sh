@@ -5,8 +5,8 @@
 # Assert the image default stays the interactive Claude Code TUI, check that
 # the native binary starts and reports the resolved version, that the
 # TypeScript toolchain answers, that the baked methodology (system CLAUDE.md,
-# agent guides, skills) is in place and that the entrypoint installs the
-# skills into the config directory. Logging in needs
+# agent guides, skills) is in place, that the entrypoint installs the skills
+# into the config directory, and that a project's OpenCode skills are linked. Logging in needs
 # an account, so it is not part of the test.
 #
 # Usage: smoke-test.sh <amd64|arm64> <image>
@@ -69,4 +69,17 @@ run bash -euo pipefail -c '
   done
   test -f "$CLAUDE_CONFIG_DIR/skills/env-setup/SKILL.md"
 '
+# Project skills in OpenCode locations are linked into the user skills.
+project="$(mktemp -d)"
+mkdir -p "${project}/.opencode/skills/demo-skill"
+printf -- '---\nname: demo-skill\ndescription: smoke test\n---\n' \
+  >"${project}/.opencode/skills/demo-skill/SKILL.md"
+chmod -R a+rX "$project"
+docker run --rm --platform "linux/${arch}" \
+  -v "${project}:/home/claude/projects/demo:ro" "$image" \
+  bash -euo pipefail -c '
+    test "$PWD" = /home/claude/projects/demo
+    test -f "$CLAUDE_CONFIG_DIR/skills/demo-demo-skill/SKILL.md"
+  '
+rm -rf "$project"
 echo "toolchain and baked configuration OK (linux/${arch})"

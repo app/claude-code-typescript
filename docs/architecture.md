@@ -18,7 +18,7 @@ Repository layout, the image, and the GitHub Actions pipeline.
 │   ├── resolve-versions.sh           # resolves the current Alpine, Claude Code and Node LTS
 │   └── smoke-test.sh                 # checks a published image on amd64 and arm64
 ├── config/
-│   ├── bin/entrypoint.sh             # git identity, forge credentials, skills, cd into the project, exec "$@"
+│   ├── bin/entrypoint.sh             # git identity, forge credentials, skills, cd into the project, OpenCode skill links, exec "$@"
 │   ├── gitconfig                     # generic gitconfig for the non-root user
 │   ├── mise/config.toml              # mise settings (musl, slow-mirror timeouts)
 │   ├── sudoers.d/claude              # passwordless sudo policy (any user in the container)
@@ -88,7 +88,8 @@ on demand (`workflow_dispatch`):
 3. `scripts/smoke-test.sh` asserts that the image default stays the TUI,
    checks `claude --version` and `node --version` against the resolved
    versions, runs the TypeScript tooling and verifies the baked
-   methodology and the skill installation — on both architectures, the arm64 run under QEMU. Signing
+   methodology, the skill installation and the linking of a project's
+   OpenCode skills — on both architectures, the arm64 run under QEMU. Signing
    in needs an account and is not tested.
 4. The `update-pins` job re-resolves the versions and, when they differ from
    `versions.json`, opens a pull request updating the pins

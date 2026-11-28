@@ -28,8 +28,12 @@ directory.
   read-only and replaced by the next image. The entrypoint copies the image's
   skills (`env-setup`) into `$CLAUDE_CONFIG_DIR/skills` on every start.
 - `$CLAUDE_CONFIG_DIR/CLAUDE.md`, the other skills there, and the project's
-  `CLAUDE.md`, `.claude/rules/` and `.claude/skills/` belong to the user and
-  the project; they add to the image's methodology.
+  `CLAUDE.md`, `AGENTS.md`, `.claude/rules/` and `.claude/skills/` belong to
+  the user and the project; they add to the image's methodology.
+- Symlinks named `<project>-<skill>` in `$CLAUDE_CONFIG_DIR/skills` point to
+  the working project's skills in `.opencode/skills`, `.opencode/skill` or
+  `.agents/skills`. The entrypoint recreates them on every start; edit the
+  skill in the project.
 - The runtime environment template is `/home/claude/.env.example`. When a
   variable is missing, use the `env-setup` skill to copy the template into the
   project.
@@ -46,8 +50,8 @@ The entrypoint runs before the command: it defaults the git author and
 committer identity to `claude-agent` (overridden by the `GIT_AUTHOR_*` and
 `GIT_COMMITTER_*` variables), configures git credentials for the forge host
 from `GH_TOKEN`, `GITLAB_TOKEN` or `FORGEJO_TOKEN` when set, installs the
-image's skills, `cd`s into the project when it is the only mount, and execs the
-command.
+image's skills, `cd`s into the project when it is the only mount, links the
+project's skills from OpenCode locations, and execs the command.
 
 ## Commands and packages
 
