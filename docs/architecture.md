@@ -79,7 +79,9 @@ on demand (`workflow_dispatch`):
    examples and keeps the canonical headless block in `AGENTS.md` and
    `docs/headless.md` identical, then `scripts/resolve-versions.sh` resolves
    the newest stable Alpine tag on Docker Hub, the `latest` Claude Code
-   release on npm and the current Node LTS from `nodejs.org/dist/index.json`.
+   release on npm and the newest Node LTS that
+   `unofficial-builds.nodejs.org` has a `linux-arm64-musl` build for (see
+   [Updating](updating.md)).
 2. Buildx builds `linux/amd64` and `linux/arm64` — the arm64 half emulated
    with QEMU on the amd64 runner — and pushes a single multi-arch image to
    GHCR with the tags `latest`, `cc-<claude-code>-node<node>` and
